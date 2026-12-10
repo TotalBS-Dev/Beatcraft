@@ -1,10 +1,14 @@
+use std::sync::Arc;
 use beatcraft_audiolib::AudioError;
-use java_jni_extras::{java_class, java_expr};
+use java_jni_extras::java_class;
 use jni::objects::JObject;
 use crate::classes::{Beatcraft, BeatcraftNativeError};
 use crate::audio_system::{bind_al, JavaAlLink};
 use crate::{JavaAudioSystem, DATA};
 use crate::type_map::DataKey;
+
+/// Use this because the Arc<> part is important!!
+pub type JavaAudio = Arc<beatcraft_audiolib::Audio<JavaAlLink>>;
 
 java_class! {
     package com.beatcraft.interop.audio;
@@ -108,6 +112,8 @@ use crate::classes::JavaResult;
 java_class! {
     package com.beatcraft.interop.audio;
 
+    import java.lang.Float;
+
     use crate::classes::audio::com.beatcraft.interop.audio.AudioSystem;
     use crate::classes::java::java.nio.file.Path;
     use crate::classes::com.beatcraft.interop.BeatcraftNativeError;
@@ -115,6 +121,7 @@ java_class! {
     class Audio {
         handle: long;
 
+        /// Loads audio from a `.ogg` audio file.
         static native fn loadFromFile(audio_system: AudioSystem, path: Path) -> Object {
             let audio_sys_id: DataKey = { #audio_system.handle }.into();
 
@@ -136,6 +143,8 @@ java_class! {
                 Ok(Ok(id)) => {
                     let audio = #alloc Audio();
                     #audio.handle = id;
+                    let u: u64 = id.into();
+                    Beatcraft::logInfo(env, format!("Created new Audio instance handle={id:?} {u}"))?;
                     JavaResult::Ok(env, &audio)?
                 },
                 Ok(Err(())) => {
@@ -149,12 +158,15 @@ java_class! {
             }
         }
 
+        /// Tries to start playing the audio.
+        /// If the audio is not ready os some other error has occurred,
+        /// then a `BeatcraftNativeError` is returned
         native fn play() -> BeatcraftNativeError {
 
             let id: DataKey = { #this.handle }.into();
 
             let err = DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<beatcraft_audiolib::Audio<JavaAlLink>>(id) {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
                     audio.play()
                 } else { Ok(()) }
             });
@@ -165,6 +177,172 @@ java_class! {
             }
 
             JObject::null().into()
+        }
+
+        /// Tells the audio to start playing as soon as it's ready.
+        native fn queuePlay() {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.queue_play();
+                }
+            });
+        }
+
+        native fn pause() {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.pause();
+                }
+            });
+        }
+
+        native fn stop() {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.stop();
+                }
+            });
+        }
+
+        native fn seek(second: float) -> BeatcraftNativeError {
+            let id: DataKey = { #this.handle }.into();
+
+            let err = DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.seek(second)
+                } else { Ok(()) }
+            });
+
+            if let Err(e) = err {
+                let err = BeatcraftNativeError::new(env, "PlaybackError", &e.to_string())?;
+                return Ok(err)
+            }
+            JObject::null().into()
+        }
+
+        native fn isPlaying() -> boolean {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.is_playing()
+                } else { false }
+            })
+        }
+
+        native fn isPaused() -> boolean {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.is_paused()
+                } else { false }
+            })
+        }
+
+        native fn isStopped() -> boolean {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.is_stopped()
+                } else { false }
+            })
+        }
+
+        /// Returns NAN if the audio is not valid.
+        native fn positionSeconds() -> float {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.position_seconds()
+                } else { f32::NAN }
+            })
+        }
+
+        /// In rare cases the audio length may be unavailable, thus returning null.
+        native fn lengthSeconds() -> Float {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow(|data| -> Result<_, jni::errors::Error> {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    match audio.length_seconds() {
+                        Some(f) => {
+                            Ok(#new Float(f) #["(F)V"])
+                        }
+                        None => Ok(JObject::null())
+                    }
+                } else {
+                    Ok(JObject::null())
+                }
+            })?
+        }
+
+        native fn setVolume(volume: float) {
+            let id: DataKey = { #this.handle }.into();
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.set_volume(volume);
+                }
+            });
+        }
+
+        /// Sets the speed/pitch
+        native fn setSpeed(speed: float) {
+            let id: DataKey = { #this.handle }.into();
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.set_speed(speed);
+                }
+            });
+        }
+
+        /// Resets playback speed to 1.0
+        native fn resetSpeed() {
+            let id: DataKey = { #this.handle }.into();
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.reset_speed();
+                }
+            });
+        }
+
+        /// Enables obstacle muffling effect.
+        native fn enableFx() {
+            let id: DataKey = { #this.handle }.into();
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.enable_fx();
+                }
+            });
+        }
+
+        /// Disables obstacle muffling effect.
+        native fn disableFx() {
+            let id: DataKey = { #this.handle }.into();
+            DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<JavaAudio>(id) {
+                    audio.disable_fx();
+                }
+            });
+
+        }
+
+        /// Destroys the audio object.
+        /// continuing to use the audio after this
+        /// will do nothing or return errors.
+        native fn destroy() {
+            let id: DataKey = { #this.handle }.into();
+            DATA.with_borrow_mut(|data| {
+                data.remove::<JavaAudio>(id);
+            });
         }
 
     }

@@ -23,6 +23,12 @@ impl From<DataKey> for JValue<'_> {
     }
 }
 
+impl From<DataKey> for u64 {
+    fn from(value: DataKey) -> Self {
+        value.0.as_ffi()
+    }
+}
+
 #[derive(Default)]
 pub struct TypeMap {
     map: SlotMap<DataKey, Box<dyn Any>>,

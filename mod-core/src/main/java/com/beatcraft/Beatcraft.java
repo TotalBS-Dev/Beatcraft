@@ -1,6 +1,7 @@
 package com.beatcraft;
 
 import com.beatcraft.interop.BeatcraftCore;
+import com.beatcraft.interop.audio.Audio;
 import com.beatcraft.interop.audio.AudioSystem;
 import com.beatcraft.vr.Vr;
 import org.slf4j.Logger;
@@ -13,6 +14,10 @@ public final class Beatcraft {
     public static final String MOD_NAME = "Beatcraft";
 
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public static AudioSystem audioSystem = null;
+
+    public static Audio testAudio;
 
     public static void init(Predicate<String> isModLoaded) {
         Vr.init(isModLoaded);
@@ -40,6 +45,10 @@ public final class Beatcraft {
     @SuppressWarnings("unused")
     public static void logError(String msg) {
         LOGGER.error("NATIVE: {}", msg);
+    }
+
+    public static void onFrame() {
+        if (audioSystem != null) audioSystem.update();
     }
 
 }
