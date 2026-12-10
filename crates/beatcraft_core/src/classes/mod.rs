@@ -7,6 +7,7 @@ use crate::{GlbCls, JavaTypes, TYPES};
 
 pub mod info;
 pub mod beatmap;
+pub mod audio;
 
 fn get_global_class<S>(env: &mut Env, name: S) -> Result<GlbCls, jni::errors::Error>
 where

@@ -1,12 +1,13 @@
 {
-  "required": true,
-  "package": "com.beatcraft.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": [
-  ],
-  "server": [
-  ],
-  "minVersion": "0.8.4",
-  "mixins": [
+    "required": true,
+    "package": "com.beatcraft.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "client": [
+        "SoundEngineMixin"
+    ],
+    "server": [
+    ],
+    "minVersion": "0.8.4",
+    "mixins": [
   ]
 }

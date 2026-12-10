@@ -1,3 +1,4 @@
+use std::sync::OnceLock;
 use beatcraft_audiolib::{AlInterface, al};
 
 
@@ -21,42 +22,38 @@ type GetErrorFn = unsafe extern "C" fn() -> al::ALenum;
 
 #[derive(Copy, Clone)]
 pub struct JavaAlLink {
-    gen_buffers: GenFn,
-    gen_sources: GenFn,
-    gen_filters: GenFn,
-    filter_i: SetI,
-    filter_f: SetF,
-    get_source_i: GetI,
-    source_unqueue_buffers: Unqueue,
-    buffer_data: BufData,
-    source_queue_buffers: Queue,
-    source_play: OpFn,
-    source_pause: OpFn,
-    source_stop: OpFn,
-    source_i: SetI,
-    source_f: SetF,
-    delete_sources: DeleteFn,
-    delete_filters: DeleteFn,
-    delete_buffers: DeleteFn,
-    get_error: GetErrorFn
+    pub(crate) gen_buffers: GenFn,
+    pub(crate) gen_sources: GenFn,
+    pub(crate) gen_filters: GenFn,
+    pub(crate) filter_i: SetI,
+    pub(crate) filter_f: SetF,
+    pub(crate) get_source_i: GetI,
+    pub(crate) source_unqueue_buffers: Unqueue,
+    pub(crate) buffer_data: BufData,
+    pub(crate) source_queue_buffers: Queue,
+    pub(crate) source_play: OpFn,
+    pub(crate) source_pause: OpFn,
+    pub(crate) source_stop: OpFn,
+    pub(crate) source_i: SetI,
+    pub(crate) source_f: SetF,
+    pub(crate) delete_sources: DeleteFn,
+    pub(crate) delete_filters: DeleteFn,
+    pub(crate) delete_buffers: DeleteFn,
+    pub(crate) get_error: GetErrorFn
 }
 
-static mut JAVA_AL: Option<JavaAlLink> = None;
+static JAVA_AL: OnceLock<JavaAlLink> = OnceLock::new();
 
 /// # Safety
 /// the provided links must correctly bind to all the expected functions
 pub unsafe fn bind_al(links: JavaAlLink) {
-    unsafe {
-        JAVA_AL = Some(links)
-    }
+    JAVA_AL.get_or_init(|| links);
 }
 
 macro_rules! j_al {
     [$f:tt ( $($a:tt),* )] => {
-        unsafe {
-            if let Some(java_al) = &JAVA_AL {
-                (java_al.$f)( $($a),* )
-            }
+        if let Some(java_al) = JAVA_AL.get() {
+            unsafe { (java_al.$f)( $($a),* ) }
         }
     };
 }
@@ -131,13 +128,12 @@ impl AlInterface for JavaAlLink {
     }
 
     unsafe fn get_error() -> al::ALenum {
-        unsafe {
-            if let Some(java_al) = &JAVA_AL {
-                (java_al.get_error)()
-            } else {
-                al::AL_NO_ERROR
-            }
+        if let Some(java_al) = JAVA_AL.get() {
+            unsafe { (java_al.get_error)() }
+        } else {
+            al::AL_NO_ERROR
         }
+
     }
 }
 

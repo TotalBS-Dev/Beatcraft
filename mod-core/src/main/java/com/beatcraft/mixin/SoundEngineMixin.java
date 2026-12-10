@@ -1,0 +1,28 @@
+package com.beatcraft.mixin;
+
+import com.beatcraft.Beatcraft;
+import com.beatcraft.interop.audio.AudioSystem;
+import net.minecraft.client.sounds.SoundEngine;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(SoundEngine.class)
+public abstract class SoundEngineMixin {
+
+    @Inject(
+        method = "loadLibrary",
+        at = @At(
+            value = "FIELD",
+            target = "Lnet/minecraft/client/sounds/SoundEngine;loaded:Z",
+            opcode = Opcodes.PUTFIELD,
+            shift = At.Shift.AFTER
+        )
+    )
+    private void beatcraft$loadAudioSystem(CallbackInfo ci) {
+        AudioSystem.init();
+        Beatcraft.LOGGER.info("Initialized audio system.");
+    }
+}
