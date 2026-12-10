@@ -1,24 +1,11 @@
 {
   "required": true,
   "package": "com.beatcraft.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "client": [
-    "BufferBuilderMixin",
-    "ClientLevelMixin",
-    "FogRendererMixin",
-    "InventoryScreenMixin",
-    "ItemEntityRendererMixin",
-    "ItemInHandLayerMixin",
-    "ItemInHandRendererMixin",
-    "KeyboardInputMixin",
-    "LevelRendererMixin",
-    "MinecraftMixin",
-    "ModelBakeryMixin"
   ],
   "mixins": [
-    "ItemStackMixin",
-    "vivecraft.MCVRMixin"
   ],
   "injectors": {
     "defaultRequire": 1

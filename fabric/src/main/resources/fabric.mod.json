@@ -1,40 +1,38 @@
 {
-    "schemaVersion": 1,
-    "id": "beatcraft",
-    "version": "${version}",
-    "name": "Beatcraft",
-    "description": "Beat Saber in Minecraft.",
-    "authors": [
-        "Westbot",
-        "Swifter"
+  "schemaVersion": 1,
+  "id": "beatcraft",
+  "version": "${version}",
+  "name": "Beatcraft",
+  "description": "This is an example description! Tell everyone what your mod is about!",
+  "authors": [
+    "Me!"
+  ],
+  "contact": {
+    "homepage": "https://fabricmc.net/",
+    "sources": "https://github.com/FabricMC/fabric-example-mod"
+  },
+  "license": "CC0-1.0",
+  "icon": "assets/beatcraft/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.beatcraft.fabric.ExampleModFabric"
     ],
-    "contact": {
-        "homepage": ""
-    },
-    "license": "LGPL-3.0",
-    "icon": "assets/beatcraft/icon.png",
-    "environment": "*",
-    "entrypoints": {
-        "main": [
-            "com.beatcraft.fabric.BeatcraftFabric"
-        ],
-        "client": [
-            "com.beatcraft.fabric.client.BeatcraftFabricClient"
-        ],
-        "preLaunch": [
-            "com.beatcraft.fabric.FabricPreLaunch"
-        ]
-    },
-    "mixins": [
-        "beatcraft.mixins.json"
-    ],
-    "depends": {
-        "fabricloader": ">=0.17.0",
-        "minecraft": "~1.21.1",
-        "java": ">=21",
-        "fabric-api": "*"
-    },
-    "suggests": {
-        "another-mod": "*"
-    }
+    "client": [
+      "com.beatcraft.fabric.client.ExampleModFabricClient"
+    ]
+  },
+  "mixins": [
+    "beatcraft.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "architectury": ">=21.0.7",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "another-mod": "*"
+  }
 }
