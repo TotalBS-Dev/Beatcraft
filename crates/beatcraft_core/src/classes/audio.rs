@@ -1,7 +1,10 @@
-use java_jni_extras::java_class;
-
-use crate::classes::Beatcraft;
+use beatcraft_audiolib::AudioError;
+use java_jni_extras::{java_class, java_expr};
+use jni::objects::JObject;
+use crate::classes::{Beatcraft, BeatcraftNativeError};
 use crate::audio_system::{bind_al, JavaAlLink};
+use crate::{JavaAudioSystem, DATA};
+use crate::type_map::DataKey;
 
 java_class! {
     package com.beatcraft.interop.audio;
@@ -67,5 +70,111 @@ java_class! {
             true
         }
 
+        handle: long;
+
+        static native fn fromExisting(device: long, context: long, instance: AudioSystem) {
+            let system = JavaAudioSystem::from_existing(device as *mut _, context as *mut _);
+
+            let id = DATA.with_borrow_mut(|data| {
+                data.insert(system)
+            });
+
+            #instance.handle = id;
+        }
+
+        native fn update() {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow_mut(|data| {
+                if let Some(system) = data.get_mut::<JavaAudioSystem>(id) {
+                    system.update();
+                }
+            });
+        }
+
+        native fn destroy() {
+            let id: DataKey = { #this.handle }.into();
+
+            DATA.with_borrow_mut(|data| {
+                data.remove::<JavaAudioSystem>(id)
+            });
+        }
+
     }
 }
+
+use crate::classes::JavaResult;
+
+java_class! {
+    package com.beatcraft.interop.audio;
+
+    use crate::classes::audio::com.beatcraft.interop.audio.AudioSystem;
+    use crate::classes::java::java.nio.file.Path;
+    use crate::classes::com.beatcraft.interop.BeatcraftNativeError;
+
+    class Audio {
+        handle: long;
+
+        static native fn loadFromFile(audio_system: AudioSystem, path: Path) -> Object {
+            let audio_sys_id: DataKey = { #audio_system.handle }.into();
+
+            let path = path.to_rust(env)?;
+
+            let err: Result<_, AudioError> = DATA.with_borrow_mut(|data| {
+                let Some(system) = data.get_mut::<JavaAudioSystem>(audio_sys_id) else {
+                    return Ok(Err(()));
+                };
+
+                let audio = beatcraft_audiolib::Audio::new(system, &path)?;
+
+                let id = data.insert(audio);
+
+                Ok(Ok(id))
+            });
+
+            match err {
+                Ok(Ok(id)) => {
+                    let audio = #alloc Audio();
+                    #audio.handle = id;
+                    JavaResult::Ok(env, &audio)?
+                },
+                Ok(Err(())) => {
+                    let err = BeatcraftNativeError::new(env, "NullPointer", "audioSystem is null")?;
+                    JavaResult::Err(env, &err)?
+                }
+                Err(e) => {
+                    let err = BeatcraftNativeError::new(env, "AudioError", &e.to_string())?;
+                    JavaResult::Err(env, &err)?
+                }
+            }
+        }
+
+        native fn play() -> BeatcraftNativeError {
+
+            let id: DataKey = { #this.handle }.into();
+
+            let err = DATA.with_borrow(|data| {
+                if let Some(audio) = data.get::<beatcraft_audiolib::Audio<JavaAlLink>>(id) {
+                    audio.play()
+                } else { Ok(()) }
+            });
+
+            if let Err(e) = err {
+                let e = BeatcraftNativeError::new(env, "PlaybackError", &e.to_string())?;
+                return Ok(e)
+            }
+
+            JObject::null().into()
+        }
+
+    }
+}
+
+
+
+
+
+
+
+
+

@@ -1,5 +1,7 @@
 package com.beatcraft.interop.audio;
 
+import com.beatcraft.interop.BeatcraftNativeError;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.openal.AL10;
 
 public class AudioSystem {
@@ -34,6 +36,20 @@ public class AudioSystem {
         long play, long pause, long stop,
         long sourceI, long sourceF,
         long deleteSources, long deleteFilters, long deleteBuffers,
-        long getError);
+        long getError
+    );
+
+    private static native void fromExisting(long device, long context, AudioSystem instance);
+    private static native void destroy();
+
+    /// Used by native code.
+    @SuppressWarnings("unused")
+    private long handle;
+
+    public AudioSystem(long device, long context) {
+        fromExisting(device, context, this);
+    }
+
+    public native void update();
 
 }

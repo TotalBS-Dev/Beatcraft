@@ -4,11 +4,14 @@ use std::cell::RefCell;
 use std::mem::MaybeUninit;
 use jni::objects::JClass;
 use jni::refs::Global;
+use crate::audio_system::JavaAlLink;
 use crate::type_map::TypeMap;
 
 pub mod classes;
 mod type_map;
 pub mod audio_system;
+
+pub type JavaAudioSystem = beatcraft_audiolib::AudioSystem<JavaAlLink>;
 
 pub type GlbCls = Global<JClass<'static>>;
 pub struct JavaTypes {
