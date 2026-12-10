@@ -17,6 +17,8 @@ type OpFn = unsafe extern "C" fn(al::ALuint);
 
 type DeleteFn = unsafe extern "C" fn(al::ALsizei, *const al::ALuint);
 
+type GetErrorFn = unsafe extern "C" fn() -> al::ALenum;
+
 #[derive(Copy, Clone)]
 pub struct JavaAlLink {
     gen_buffers: GenFn,
@@ -36,6 +38,7 @@ pub struct JavaAlLink {
     delete_sources: DeleteFn,
     delete_filters: DeleteFn,
     delete_buffers: DeleteFn,
+    get_error: GetErrorFn
 }
 
 static mut JAVA_AL: Option<JavaAlLink> = None;
@@ -125,6 +128,16 @@ impl AlInterface for JavaAlLink {
 
     unsafe fn delete_buffers(n: al::ALsizei, buffers: *const al::ALuint) {
         j_al![ delete_buffers(n, buffers) ]
+    }
+
+    unsafe fn get_error() -> al::ALenum {
+        unsafe {
+            if let Some(java_al) = &JAVA_AL {
+                (java_al.get_error)()
+            } else {
+                al::AL_NO_ERROR
+            }
+        }
     }
 }
 

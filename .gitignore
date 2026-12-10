@@ -5,6 +5,7 @@ test_data/
 .classpath
 .project
 bin/
+target/
 
 # Compiled class file
 *.class
@@ -39,3 +40,7 @@ runs/
 
 # Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
 !gradle-wrapper.jar
+
+# Don't push built binaries
+/mod-core/src/main/resources/natives/
+

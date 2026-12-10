@@ -1,6 +1,5 @@
 package com.beatcraft.interop;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -34,14 +33,33 @@ public class BeatcraftCore {
         try (var stream = BeatcraftCore.class.getResourceAsStream(resourcePath)) {
             if (stream == null) throw new RuntimeException("Native library not found: " + resourcePath);
 
-            var temp = File.createTempFile("beatcraft_core", suffix);
-            temp.deleteOnExit();
+            var bytes = stream.readAllBytes();
+            var hash = java.util.HexFormat.of().formatHex(
+                java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
 
-            Files.copy(stream, temp.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            System.load(temp.getAbsolutePath());
-        } catch (IOException e) {
+            var dir = java.nio.file.Path.of(System.getProperty("java.io.tmpdir"), "beatcraft-natives");
+            Files.createDirectories(dir);
+            var target = dir.resolve("beatcraft_core-" + hash + suffix);
+
+            if (!Files.exists(target)) {
+                // write elsewhere first, so a crash can't leave a half-written library at target
+                var partial = Files.createTempFile(dir, "partial", suffix);
+                Files.write(partial, bytes);
+                try {
+                    Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
+                } catch (IOException e) {
+                    if (!Files.exists(target)) throw e; // otherwise another instance got there first
+                    Files.deleteIfExists(partial);
+                }
+            }
+
+            System.load(target.toAbsolutePath().toString());
+        } catch (IOException | java.security.NoSuchAlgorithmException e) {
             throw new RuntimeException("Failed to load native beatcraft_core library", e);
         }
     }
+
+    /// Initializes all native systems.
+    public static native void init();
 
 }

@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "beatcraft_core",
+    "xtask"
+]
+resolver = "3"

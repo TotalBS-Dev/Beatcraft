@@ -44,7 +44,7 @@ fn init_types(env: &mut Env<'_>) -> Result<(), jni::errors::Error> {
         string: get_global_class(env, jni_str!("java/lang/String"))?,
         error: get_global_class(
             env,
-            jni_str!("com/beatcraft/interop/BeatcraftError"),
+            jni_str!("com/beatcraft/interop/BeatcraftNativeError"),
         )?,
         vec2: get_global_class(env, jni_str!("org/joml/Vector2f"))?,
         vec3: get_global_class(env, jni_str!("org/joml/Vector3f"))?,
@@ -66,14 +66,28 @@ pub(crate) fn jtypes() -> &'static JavaTypes {
 
 
 java_class! {
+    package com.beatcraft;
+
+    class Beatcraft {
+        static fn logInfo(msg: String);
+        static fn logWarn(msg: String);
+        static fn logDebug(msg: String);
+        static fn logError(msg: String);
+    }
+}
+
+java_class! {
     package com.beatcraft.interop;
 
     class BeatcraftCore {
+        /// Initializes all native systems.
         static native fn init() {
             init_types(env)?;
             BeatcraftCore::_validate_interface(env)?;
             info::_validate_interfaces(env)?;
             beatmap::_validate_interfaces(env)?;
+
+            Beatcraft::logInfo(env, "Native library loaded.")?;
         }
     }
 }
