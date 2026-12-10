@@ -8,11 +8,14 @@ crate-type = ["cdylib"]
 name = "beatcraft_core"
 
 [dependencies]
-glam = "0.34.3"
+# for rendering and math
+bytemuck = { version = "1.25.2", features = ["derive"] }
+glam = { version = "0.34.3", features = ["bytemuck"] }
 
 # Java interop
 jni = { version = "0.22.4" }
 java-jni-extras = "0.2.9"
+
 
 # Beat saber systems.
 #beatmap-core = { path = "../../BsDataUtils/beatmap_core" }

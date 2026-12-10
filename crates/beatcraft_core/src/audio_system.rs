@@ -53,6 +53,8 @@ pub unsafe fn bind_al(links: JavaAlLink) {
 macro_rules! j_al {
     [$f:tt ( $($a:tt),* )] => {
         if let Some(java_al) = JAVA_AL.get() {
+            // Safety: pointers were provided by java,
+            // which checks for null pointers before passing.
             unsafe { (java_al.$f)( $($a),* ) }
         }
     };

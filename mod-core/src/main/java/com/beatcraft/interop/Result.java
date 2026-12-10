@@ -6,23 +6,21 @@ public sealed interface Result<T> {
     record Ok<T>(T value) implements Result<T> {}
     record Err<T>(BeatcraftNativeError error) implements Result<T> {}
 
+    @SuppressWarnings("DeconstructionCanBeUsed") // mc 1.20.1-1.20.4 use java 17
     default T unwrap() throws BeatcraftNativeError {
-        switch (this) {
-            case Result.Ok<T>(T ok) -> {
-                return ok;
-            }
-            case Result.Err<T>(var error) -> throw error;
+        if (this instanceof Ok<T> ok) {
+            return ok.value;
+        } else {
+            throw ((Err<T>)this).error;
         }
     }
 
+    @SuppressWarnings("DeconstructionCanBeUsed") // mc 1.20.1-1.20.4 use java 17
     default @Nullable T ok() {
-        switch (this) {
-            case Result.Ok<T>(T ok) -> {
-                return ok;
-            }
-            case Result.Err<T>(var ignored) -> {
-                return null;
-            }
+        if (this instanceof Ok<T> ok) {
+            return ok.value;
+        } else {
+            return null;
         }
     }
 

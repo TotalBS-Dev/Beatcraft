@@ -107,7 +107,7 @@ java_class! {
     }
 }
 
-use crate::classes::JavaResult;
+use crate::classes::BeatcraftResult;
 
 java_class! {
     package com.beatcraft.interop.audio;
@@ -145,15 +145,15 @@ java_class! {
                     #audio.handle = id;
                     let u: u64 = id.into();
                     Beatcraft::logInfo(env, format!("Created new Audio instance handle={id:?} {u}"))?;
-                    JavaResult::Ok(env, &audio)?
+                    BeatcraftResult::Ok(env, &audio)?
                 },
                 Ok(Err(())) => {
                     let err = BeatcraftNativeError::new(env, "NullPointer", "audioSystem is null")?;
-                    JavaResult::Err(env, &err)?
+                    BeatcraftResult::Err(env, &err)?
                 }
                 Err(e) => {
                     let err = BeatcraftNativeError::new(env, "AudioError", &e.to_string())?;
-                    JavaResult::Err(env, &err)?
+                    BeatcraftResult::Err(env, &err)?
                 }
             }
         }

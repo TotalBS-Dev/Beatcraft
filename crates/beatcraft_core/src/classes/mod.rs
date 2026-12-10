@@ -1,71 +1,50 @@
-#![allow(deprecated)] // TODO: remove when jni updates
+// TODO: remove when jni updates
+#![allow(deprecated)]
+
+use std::sync::OnceLock;
 use java_jni_extras::*;
-use jni::{jni_str, Env, JValue};
+use jni::{jni_str, Env};
+use jni::objects::JClass;
+use jni::refs::Global;
 use jni::strings::JNIStr;
 
-use crate::{GlbCls, JavaTypes, TYPES};
 
 pub mod info;
 pub mod beatmap;
 pub mod audio;
 pub mod java;
 
-fn get_global_class<S>(env: &mut Env, name: S) -> jni::errors::Result<GlbCls>
-where
-    S: AsRef<JNIStr>,
-{
-    let cls = env.find_class(name)?;
-    env.new_global_ref(cls)
-}
+pub type GlbCls = Global<JClass<'static>>;
 
-fn init_types(env: &mut Env<'_>) -> jni::errors::Result<()> {
-    let types = JavaTypes {
-        i8: get_global_class(env, jni_str!("java/lang/Byte"))?,
-        i16: get_global_class(env, jni_str!("java/lang/Short"))?,
-        i32: get_global_class(env, jni_str!("java/lang/Integer"))?,
-        i64: get_global_class(env, jni_str!("java/lang/Long"))?,
-        u8: get_global_class(
-            env,
-            jni_str!("com/beatcraft/interop/unsigned/UByte"),
-        )?,
-        u16: get_global_class(
-            env,
-            jni_str!("com/beatcraft/interop/unsigned/UShort"),
-        )?,
-        u32: get_global_class(
-            env,
-            jni_str!("com/beatcraft/interop/unsigned/UInt"),
-        )?,
-        u64: get_global_class(
-            env,
-            jni_str!("com/beatcraft/interop/unsigned/ULong"),
-        )?,
-        f32: get_global_class(env, jni_str!("java/lang/Float"))?,
-        f64: get_global_class(env, jni_str!("java/lang/Double"))?,
-        bool: get_global_class(env, jni_str!("java/lang/Boolean"))?,
-        string: get_global_class(env, jni_str!("java/lang/String"))?,
-        error: get_global_class(
-            env,
-            jni_str!("com/beatcraft/interop/BeatcraftNativeError"),
-        )?,
-        vec2: get_global_class(env, jni_str!("org/joml/Vector2f"))?,
-        vec3: get_global_class(env, jni_str!("org/joml/Vector3f"))?,
-        vec4: get_global_class(env, jni_str!("org/joml/Vector4f"))?,
-        quat: get_global_class(env, jni_str!("org/joml/Quaternionf"))?,
-        mat4: get_global_class(env, jni_str!("org/joml/Matrix4f"))?,
-        u8buf: get_global_class(env, jni_str!("[B"))?,
-        object: get_global_class(env, jni_str!("java/lang/Object"))?,
-    };
+/// Held only to keep these classes loaded.
+static CLASSES: OnceLock<Vec<GlbCls>> = OnceLock::new();
 
-    unsafe { TYPES.write(types) };
+const REQUIRED: &[&JNIStr] = &[
+    jni_str!("com/beatcraft/interop/unsigned/UByte"),
+    jni_str!("com/beatcraft/interop/unsigned/UShort"),
+    jni_str!("com/beatcraft/interop/unsigned/UInt"),
+    jni_str!("com/beatcraft/interop/unsigned/ULong"),
+    jni_str!("com/beatcraft/interop/BeatcraftNativeError"),
+    jni_str!("org/joml/Vector2f"),
+    jni_str!("org/joml/Vector3f"),
+    jni_str!("org/joml/Vector4f"),
+    jni_str!("org/joml/Quaternionf"),
+    jni_str!("org/joml/Matrix4f"),
+];
 
+/// Loads every required class, failing on the first one that is missing.
+pub(crate) fn init_types(env: &mut Env<'_>) -> jni::errors::Result<()> {
+    let classes = REQUIRED
+        .iter()
+        .map(|&name| {
+            let class = env.find_class(name)?;
+            env.new_global_ref(class)
+        })
+        .collect::<jni::errors::Result<Vec<_>>>()?;
+    // A second call keeps the first set.
+    let _ = CLASSES.set(classes);
     Ok(())
 }
-
-pub(crate) fn jtypes() -> &'static JavaTypes {
-    unsafe { TYPES.assume_init_ref() }
-}
-
 
 java_class! {
     package com.beatcraft;
@@ -86,8 +65,6 @@ java_class! {
         static native fn init() {
             init_types(env)?;
             BeatcraftCore::_validate_interface(env)?;
-            info::_validate_interfaces(env)?;
-            beatmap::_validate_interfaces(env)?;
 
             Beatcraft::logInfo(env, "Native library loaded.")?;
         }
@@ -98,6 +75,15 @@ java_class! {
     package com.beatcraft.interop;
 
     class BeatcraftNativeError {
+
+    }
+}
+
+impl<'l> BeatcraftNativeError<'l> {
+    pub fn new(env: &mut Env<'l>, error: &str, message: &str) -> jni::errors::Result<Self> {
+        let error = env.new_string(error)?;
+        let message = env.new_string(message)?;
+        Ok(java_expr!(#new com.beatcraft.interop.BeatcraftNativeError(&error, &message) #["(Ljava/lang/String;Ljava/lang/String;)V"]).into())
 
     }
 }
@@ -135,20 +121,6 @@ pub mod java_result {
     }
 
 }
-pub use java_result::Result as JavaResult;
-
-impl<'l> BeatcraftNativeError<'l> {
-    pub fn new(env: &mut Env<'l>, error: &str, message: &str) -> jni::errors::Result<Self> {
-        let error = env.new_string(error)?;
-        let message = env.new_string(message)?;
-        Ok(java_expr!(#new com.beatcraft.interop.BeatcraftNativeError(&error, &message) #["(Ljava/lang/String;Ljava/lang/String;)V"]).into())
-
-    }
-}
-
-
-
-
-
+pub use java_result::Result as BeatcraftResult;
 
 
