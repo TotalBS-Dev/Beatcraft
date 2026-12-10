@@ -14,16 +14,22 @@ public class BeatcraftCore {
     }
 
     private static void loadNativeLibrary() {
-        var os = System.getProperty("os.name").toLowerCase();
-        String resourcePath;
-        String suffix;
-        if (os.contains("win")) {
-            resourcePath = "/natives/beatcraft_core.dll";
-            suffix = ".dll";
-        } else {
-            resourcePath = "/natives/beatcraft_core.so";
-            suffix = ".so";
-        }
+        var os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        var arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+
+        var cpu = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "aarch64", "arm64" -> "aarch64";
+            default -> throw new RuntimeException("Unsupported CPU: " + arch);
+        };
+
+        var platform = os.startsWith("windows") ? "windows"
+            : os.startsWith("mac") ? "macos"
+            : "linux";
+
+        var fileName = System.mapLibraryName("beatcraft_core"); // adds lib prefix and extension
+        var resourcePath = "/natives/" + platform + "-" + cpu + "/" + fileName;
+        var suffix = fileName.substring(fileName.lastIndexOf('.'));
 
         try (var stream = BeatcraftCore.class.getResourceAsStream(resourcePath)) {
             if (stream == null) throw new RuntimeException("Native library not found: " + resourcePath);

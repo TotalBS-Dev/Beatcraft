@@ -1,0 +1,25 @@
+[package]
+name = "beatcraft_core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+name = "beatcraft_core"
+
+[dependencies]
+glam = "0.34.3"
+
+# Java interop
+jni = { version = "0.22.4" }
+java-jni-extras = "0.2.9"
+
+# Beat saber systems.
+#beatmap-core = { path = "../../BsDataUtils/beatmap_core" }
+beatmap-core = { git = "https://github.com/TotalBS-Dev/BsDataUtils" }
+#bs-mapping-data = { path = "../../BsDataUtils/bs_mapping_data" }
+bs-mapping-data = { git = "https://github.com/TotalBS-Dev/BsDataUtils" }
+#beatcraft-audiolib = { path = "../../BeatcraftMesher/beatcraft_audiolib", default-features = false }
+beatcraft-audiolib = { git = "https://github.com/TotalBS-Dev/BeatcraftEditor", default-features = false }
+slotmap = "1.1.1"
+
