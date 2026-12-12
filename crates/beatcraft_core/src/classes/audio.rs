@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use beatcraft_audiolib::AudioError;
 use java_jni_extras::java_class;
+use jni::{jni_str, Env, jni_sig, JValue};
 use jni::objects::JObject;
 use crate::classes::{Beatcraft, BeatcraftNativeError};
 use crate::audio_system::{bind_al, JavaAlLink};
@@ -10,68 +11,70 @@ use crate::type_map::DataKey;
 /// Use this because the Arc<> part is important!!
 pub type JavaAudio = Arc<beatcraft_audiolib::Audio<JavaAlLink>>;
 
+/// Asks LWJGL for an OpenAL function address. Zero means it doesn't exist.
+fn lookup(env: &mut Env, name: &str) -> jni::errors::Result<usize> {
+    let name = env.new_string(name)?;
+    let address = env
+        .call_static_method(
+            jni_str!("org/lwjgl/openal/AL10"),
+            jni_str!("alGetProcAddress"),
+            jni_sig!("(Ljava/lang/CharSequence;)J"),
+            &[JValue::Object(&name)],
+        )?
+        .j()?;
+    Ok(address as usize)
+}
+
+
+fn bind(env: &mut Env) -> jni::errors::Result<bool> {
+    macro_rules! link {
+        ($($field:ident => $symbol:literal),* $(,)?) => {
+            JavaAlLink {
+                $($field: {
+                    let address = lookup(env, $symbol)?;
+                    if address == 0 {
+                        Beatcraft::logError(env, format!("Missing OpenAL function: {}", $symbol))?;
+                        return Ok(false);
+                    }
+                    // SAFETY: LWJGL returned this address for that function name
+                    unsafe { std::mem::transmute::<usize, _>(address) }
+                },)*
+            }
+        };
+    }
+
+    let links = link!(
+        gen_buffers => "alGenBuffers",
+        gen_sources => "alGenSources",
+        gen_filters => "alGenFilters",
+        filter_i => "alFilteri",
+        filter_f => "alFilterf",
+        get_source_i => "alGetSourcei",
+        source_unqueue_buffers => "alSourceUnqueueBuffers",
+        buffer_data => "alBufferData",
+        source_queue_buffers => "alSourceQueueBuffers",
+        source_play => "alSourcePlay",
+        source_pause => "alSourcePause",
+        source_stop => "alSourceStop",
+        source_i => "alSourcei",
+        source_f => "alSourcef",
+        delete_sources => "alDeleteSources",
+        delete_filters => "alDeleteFilters",
+        delete_buffers => "alDeleteBuffers",
+        get_error => "alGetError",
+    );
+
+    // SAFETY: every address was looked up by its OpenAL name above
+    unsafe { bind_al(links) }
+    Ok(true)
+}
+
 java_class! {
     package com.beatcraft.interop.audio;
 
     class AudioSystem {
-        static native fn bindOpenAl(
-            gen_buffers: long,
-            gen_sources: long,
-            gen_filters: long,
-            filter_i: long,
-            filter_f: long,
-            get_source_i: long,
-            source_unqueue_buffers: long,
-            buffer_data: long,
-            source_queue_buffers: long,
-            source_play: long,
-            source_pause: long,
-            source_stop: long,
-            source_i: long,
-            source_f: long,
-            delete_sources: long,
-            delete_filters: long,
-            delete_buffers: long,
-            get_error: long,
-        ) -> boolean {
-            macro_rules! link {
-                ($($name:ident),*) => {
-                    JavaAlLink {
-                        $($name: if $name == 0 {
-                            Beatcraft::logError(env, format!("Missing OpenAL function: {}", stringify!($name)))?;
-                            return Ok(false);
-                        } else {
-                            unsafe { std::mem::transmute::<usize, _>($name as usize) }
-                        }),*
-                    }
-                };
-            }
-
-            let links = link!(
-                gen_buffers,
-                gen_sources,
-                gen_filters,
-                filter_i,
-                filter_f,
-                get_source_i,
-                source_unqueue_buffers,
-                buffer_data,
-                source_queue_buffers,
-                source_play,
-                source_pause,
-                source_stop,
-                source_i,
-                source_f,
-                delete_sources,
-                delete_filters,
-                delete_buffers,
-                get_error
-            );
-
-            // SAFETY: Java looked up each address.
-            unsafe { bind_al(links) }
-
-            true
+        static native fn bindOpenAl() -> boolean {
+            bind(env)?
         }
 
         handle: long;

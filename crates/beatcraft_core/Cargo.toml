@@ -12,6 +12,7 @@ name = "beatcraft_core"
 # for rendering and math
 bytemuck = { version = "1.25.2", features = ["derive"] }
 glam = { version = "0.34.3", features = ["bytemuck"] }
+slotmap = "1.1"
 
 # Java interop
 jni = { version = "0.22.4" }
@@ -21,9 +22,13 @@ java-jni-extras = "0.2.9"
 # Beat saber systems.
 #beatmap-core = { path = "../../BsDataUtils/beatmap_core" }
 beatmap-core = { git = "https://github.com/TotalBS-Dev/BsDataUtils" }
+
 #bs-mapping-data = { path = "../../BsDataUtils/bs_mapping_data" }
 bs-mapping-data = { git = "https://github.com/TotalBS-Dev/BsDataUtils" }
+
 #beatcraft-audiolib = { path = "../../BeatcraftMesher/beatcraft_audiolib", default-features = false }
 beatcraft-audiolib = { git = "https://github.com/TotalBS-Dev/BeatcraftEditor", default-features = false }
-slotmap = "1.1.1"
+
+#beatcraft-renderlib = { path = "../../BeatcraftMesher/beatcraft_renderlib" }
+beatcraft-renderlib = { git = "https://github.com/TotalBS-Dev/BeatcraftEditor" }
 

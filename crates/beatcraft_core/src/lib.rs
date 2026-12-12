@@ -17,8 +17,5 @@ thread_local! {
     /// must be looked up, instead of assuming pointers are valid.
     pub static DATA: RefCell<TypeMap> = Default::default();
 }
-// pub static DATA: LazyLock<RwLock<TypeMap>>
-//     = LazyLock::new(Default::default);
-
 
 
