@@ -1,3 +1,4 @@
+use std::ptr;
 use std::sync::Arc;
 use beatcraft_audiolib::AudioError;
 use java_jni_extras::java_class;
@@ -79,8 +80,8 @@ java_class! {
 
         handle: long;
 
-        static native fn fromExisting(device: long, context: long, instance: AudioSystem) {
-            let system = JavaAudioSystem::from_existing(device as *mut _, context as *mut _);
+        static native fn fromExisting(instance: AudioSystem) {
+            let system = JavaAudioSystem::from_existing(ptr::null_mut(), ptr::null_mut());
 
             let id = DATA.with_borrow_mut(|data| {
                 data.insert(system)

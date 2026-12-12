@@ -17,15 +17,15 @@ public class AudioSystem {
 
     private static native boolean bindOpenAl();
 
-    private static native void fromExisting(long device, long context, AudioSystem instance);
+    private static native void fromExisting(AudioSystem instance);
     private native void destroy();
 
     /// Used by native code.
     @SuppressWarnings("unused")
     private long handle;
 
-    public AudioSystem(long device, long context) {
-        fromExisting(device, context, this);
+    public AudioSystem() {
+        fromExisting(this);
     }
 
     public native void update();
