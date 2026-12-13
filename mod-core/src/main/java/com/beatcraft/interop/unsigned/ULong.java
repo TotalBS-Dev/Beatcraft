@@ -1,7 +1,7 @@
 package com.beatcraft.interop.unsigned;
 
 @SuppressWarnings("unused")
-public class ULong {
+public final class ULong {
     private final long value;
 
     public ULong(long value) {

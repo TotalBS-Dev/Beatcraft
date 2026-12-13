@@ -1,7 +1,7 @@
 package com.beatcraft.interop.unsigned;
 
 @SuppressWarnings("unused")
-public class UShort {
+public final class UShort {
     private final short value;
 
     public UShort(short value) {

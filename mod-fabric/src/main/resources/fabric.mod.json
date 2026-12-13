@@ -13,6 +13,9 @@
   "entrypoints": {
     "main": [
       "com.beatcraft.fabric.BeatcraftFabric"
+    ],
+    "client": [
+      "com.beatcraft.fabric.client.BeatcraftFabricClient"
     ]
   },
   "mixins": [

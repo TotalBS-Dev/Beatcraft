@@ -27,16 +27,7 @@ public abstract class SoundEngineMixin {
     )
     private void beatcraft$loadAudioSystem(CallbackInfo ci) {
         AudioSystem.init();
-        Beatcraft.LOGGER.info("Initialized audio system.");
-
-        // 0 is ok because AudioSystem::from_existing causes them to never be used.
         Beatcraft.audioSystem = new AudioSystem();
-        try {
-            Beatcraft.testAudio = Audio.loadFromFile(Beatcraft.audioSystem, Path.of("/home/westbot/IdeaProjects/BeatCraft/fabric/run/beatmaps/11f9c (Tenebrous - Swifter1243)/song.egg")).unwrap();
-            Beatcraft.testAudio.setVolume(0.2f);
-            Beatcraft.testAudio.queuePlay();
-        } catch (BeatcraftNativeError e) {
-            throw new RuntimeException(e);
-        }
+        Beatcraft.LOGGER.info("Initialized audio system.");
     }
 }

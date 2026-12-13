@@ -13,6 +13,7 @@ pub mod info;
 pub mod beatmap;
 pub mod audio;
 pub mod java;
+pub mod render;
 
 pub type GlbCls = Global<JClass<'static>>;
 

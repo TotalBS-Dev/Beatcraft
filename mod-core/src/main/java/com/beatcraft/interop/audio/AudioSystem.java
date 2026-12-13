@@ -2,7 +2,7 @@ package com.beatcraft.interop.audio;
 
 import org.lwjgl.openal.AL10;
 
-public class AudioSystem {
+public final class AudioSystem {
     private static boolean initialized;
 
     public static void init() {

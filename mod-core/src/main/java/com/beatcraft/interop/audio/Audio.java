@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 
-public class Audio {
+public final class Audio {
     /// This is set and used by rust.
     /// `final` can cause issues with caching/visibility.
     @SuppressWarnings({"unused", "FieldMayBeFinal"})

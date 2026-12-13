@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 
-public class BeatcraftCore {
+public final class BeatcraftCore {
 
     static {
         // Force load classes for rust

@@ -2,7 +2,7 @@ package com.beatcraft.interop.unsigned;
 
 
 @SuppressWarnings("unused")
-public class UByte {
+public final class UByte {
     private final byte value;
 
     public UByte(byte value) {

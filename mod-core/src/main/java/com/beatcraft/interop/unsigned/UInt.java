@@ -1,7 +1,7 @@
 package com.beatcraft.interop.unsigned;
 
 @SuppressWarnings("unused")
-public class UInt {
+public final class UInt {
     private final int value;
 
     public UInt(int value) {
