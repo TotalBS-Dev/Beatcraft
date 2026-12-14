@@ -12,13 +12,22 @@ import net.minecraftforge.registries.RegisterEvent;
 @Mod(Beatcraft.MOD_ID)
 public final class BeatcraftForge {
     public BeatcraftForge(FMLJavaModLoadingContext ctx) {
+        //? if >= 26.1 {
+        /*Beatcraft.init(ModList::isLoaded);
+        *///?} else {
         Beatcraft.init(id -> ModList.get().isLoaded(id));
+        //?}
 
-        ctx.getModEventBus().addListener(
+        //? if >=1.21.6 {
+        RegisterEvent.getBus(ctx.getModBusGroup()).addListener(
+            event -> event.register(Registries.ITEM, helper -> BeatcraftItems.register(helper::register))
+        );
+        //?} else {
+        /*ctx.getModEventBus().addListener(
             (RegisterEvent event) -> event.register(Registries.ITEM, helper -> BeatcraftItems.register(helper::register))
         );
+        *///?}
 
         ForgeCommands.init();
-
     }
 }

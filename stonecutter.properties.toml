@@ -1,11 +1,10 @@
-# ---- Mod --------------------------------------------------------------------------------------
 # Every key of this file is also a ${...} placeholder in fabric.mod.json, META-INF/*.toml and pack.mcmeta
 mod_id = "beatcraft"
 mod_name = "Beatcraft"
 mod_version = "1.0.0"
 mod_group = "com"
 mod_authors = "Westbot"
-mod_description = "Beatcraft"
+mod_description = "Beat Saber in Minecraft"
 mod_license = "LGPL-3.0"
 
 visor_version = "0.6.1"
@@ -15,11 +14,21 @@ visor_version_range_forgelike = "[0.6.1,)"
 vivecraft_version = "1.3.19"
 
 [targets]
+# Commented out versions are covered by the next uncommented one.
 "1.21.1" = ["fabric", "forge", "neoforge"]
-"1.21.5" = ["fabric", "forge", "neoforge"]
-"1.21.10" = ["fabric", "forge", "neoforge"]
-"26.1.2" = ["fabric", "forge", "neoforge"]
-"26.3" = ["fabric", "forge", "neoforge"]
+#"1.21.2" = ["fabric", "forge", "neoforge"]
+"1.21.3" = ["fabric", "forge", "neoforge"] # Item registration changes
+"1.21.4" = ["fabric", "forge", "neoforge"] # Item JSON changes (+ assets/*/items/<item>.json)
+"1.21.5" = ["fabric", "forge", "neoforge"] # Rendering changes
+#"1.21.6" = ["fabric", "forge", "neoforge"] # Forge event bus changes, covered by 1.21.8
+#"1.21.7" = ["fabric", "forge", "neoforge"]
+"1.21.8" = ["fabric", "forge", "neoforge"]
+#"1.21.9" = ["fabric", "forge", "neoforge"]
+"1.21.10" = ["fabric", "forge", "neoforge"] # Rendering changes
+"1.21.11" = ["fabric", "forge", "neoforge"] # ResourceLocation -> Identifier rename
+"26.1.2" = ["fabric", "forge", "neoforge"] # Rendering changes
+"26.2" = ["fabric", "forge", "neoforge"]
+"26.3" = ["fabric", "forge", "neoforge"] # Rendering changes
 
 ["1.21.1"]
 java_version = 21

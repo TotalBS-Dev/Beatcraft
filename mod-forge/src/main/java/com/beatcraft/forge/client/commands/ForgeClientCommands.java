@@ -1,17 +1,21 @@
 package com.beatcraft.forge.client.commands;
 
-import com.beatcraft.commands.BeatcraftCommands;
-import net.minecraft.commands.CommandSourceStack;
+//? if >=1.21.6 {
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+//?} else {
+/*import net.minecraftforge.eventbus.api.SubscribeEvent;
+*///?}
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import com.beatcraft.commands.BeatcraftCommands;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(
-    modid = "beatcraft",
-    value = Dist.CLIENT,
-    bus = Mod.EventBusSubscriber.Bus.FORGE
-)
+//? if >=1.21.6 {
+@Mod.EventBusSubscriber(modid = "beatcraft", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+ //?} else {
+/*@Mod.EventBusSubscriber(modid = "beatcraft", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+*///?}
 public class ForgeClientCommands {
 
     @SubscribeEvent
