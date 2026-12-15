@@ -11,7 +11,7 @@ public final class BeatcraftAddon implements VisorAddon {
     public void onAddonLoad() {}
 
     @Override
-    public @Nullable String getAddonPackagePath() {
+    public String getAddonPackagePath() {
         return "com.beatcraft.vr.visor";
     }
 
