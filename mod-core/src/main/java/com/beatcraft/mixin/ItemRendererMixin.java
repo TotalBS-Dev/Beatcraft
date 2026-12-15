@@ -1,11 +1,11 @@
 package com.beatcraft.mixin;
 
-//? if >=1.21.10 {
+//? if >=1.21.9 {
 import net.minecraft.client.Minecraft;
 //?} else {
 /*import net.minecraft.client.renderer.entity.ItemRenderer;
 *///?}
-//? if <1.21.10 {
+//? if <1.21.9 {
 /*import com.beatcraft.item.SaberItem;
 import com.beatcraft.render.item.SaberItemRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 *///?}
-//? if >=1.21.5 && <1.21.10 {
+//? if >=1.21.5 && <1.21.9 {
 /*import net.minecraft.world.level.Level;
 *///?}
 //? if <1.21.5 {
@@ -25,14 +25,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 
-//? if >=1.21.10 {
+//? if >=1.21.9 {
 @Mixin(Minecraft.class)
 //?} else {
 /*@Mixin(ItemRenderer.class)
 *///?}
 public abstract class ItemRendererMixin {
 
-    //? if >=1.21.10 {
+    //? if >=1.21.9 {
     @Inject(
         method = "<init>",
         at = @At("HEAD")
