@@ -9,4 +9,8 @@ public class BeatcraftNativeError extends Throwable {
         this.message = message;
     }
 
+    @Override
+    public String getMessage() {
+        return "[Native Error] " + error + ": " + message;
+    }
 }

@@ -18,6 +18,7 @@ slotmap = "1.1"
 jni = { version = "0.22.4" }
 java-jni-extras = "0.2.9"
 
+serde_json = "1"
 
 # Beat saber systems.
 #beatmap-core = { path = "../../BsDataUtils/beatmap_core" }
@@ -31,4 +32,5 @@ beatcraft-audiolib = { git = "https://github.com/TotalBS-Dev/BeatcraftEditor", d
 
 #beatcraft-renderlib = { path = "../../BeatcraftMesher/beatcraft_renderlib" }
 beatcraft-renderlib = { git = "https://github.com/TotalBS-Dev/BeatcraftEditor" }
+log = "0.4.35"
 

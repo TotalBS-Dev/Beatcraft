@@ -20,6 +20,9 @@ public final class AudioSystem {
     private static native void fromExisting(AudioSystem instance);
     private native void destroy();
 
+    /// Fetches the rust id of every Audio object that currently exists and is accessibly by java.
+    public static native long[] getAllAudioIds();
+
     /// Used by native code.
     @SuppressWarnings("unused")
     private long handle;

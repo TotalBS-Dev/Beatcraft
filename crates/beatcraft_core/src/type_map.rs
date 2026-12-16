@@ -51,10 +51,23 @@ impl TypeMap {
             .downcast_mut()
     }
 
+    /// Removes the object with the given key and type.
     pub fn remove<T: Any>(&mut self, key: DataKey) -> Option<T> {
-        Some(*self.map
+        if !self.map.get(key)?.is::<T>() {
+            return None;
+        }
+        self.map
             .remove(key)?
-            .downcast().ok()?)
+            .downcast()
+            .ok()
+            .map(|boxed| *boxed)
+    }
+
+    /// Iterates all DataKeys that correspond to the given type.
+    pub fn get_ids_for_type<T: Any>(&self) -> impl Iterator<Item = DataKey> + '_ {
+        self.map
+            .iter()
+            .filter_map(|(key, value)| value.is::<T>().then_some(key))
     }
 }
 

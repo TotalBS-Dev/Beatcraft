@@ -1,13 +1,13 @@
 use std::sync::OnceLock;
 use beatcraft_audiolib::{AlInterface, al};
 
-
 type GenFn = unsafe extern "C" fn(al::ALsizei, *mut al::ALuint);
 
 type SetF = unsafe extern "C" fn(al::ALuint, al::ALenum, al::ALfloat);
 type SetI = unsafe extern "C" fn(al::ALuint, al::ALenum, al::ALint);
 
 type GetI = unsafe extern "C" fn(al::ALuint, al::ALenum, *mut al::ALint);
+type GetF = unsafe extern "C" fn(al::ALuint, al::ALenum, *mut al::ALfloat);
 
 type Unqueue = unsafe extern "C" fn(al::ALuint, al::ALsizei, *mut al::ALuint);
 type Queue = unsafe extern "C" fn(al::ALuint, al::ALsizei, *const al::ALuint);
@@ -28,6 +28,7 @@ pub struct JavaAlLink {
     pub(crate) filter_i: SetI,
     pub(crate) filter_f: SetF,
     pub(crate) get_source_i: GetI,
+    pub(crate) get_source_f: GetF,
     pub(crate) source_unqueue_buffers: Unqueue,
     pub(crate) buffer_data: BufData,
     pub(crate) source_queue_buffers: Queue,
@@ -44,7 +45,7 @@ pub struct JavaAlLink {
 
 static JAVA_AL: OnceLock<JavaAlLink> = OnceLock::new();
 
-/// # Safety
+/// Safety:
 /// the provided links must correctly bind to all the expected functions
 pub unsafe fn bind_al(links: JavaAlLink) {
     JAVA_AL.get_or_init(|| links);
@@ -53,8 +54,8 @@ pub unsafe fn bind_al(links: JavaAlLink) {
 macro_rules! j_al {
     [$f:tt ( $($a:tt),* )] => {
         if let Some(java_al) = JAVA_AL.get() {
-            // Safety: pointers were provided by java,
-            // which checks for null pointers before passing.
+            // Safety: pointers were directly queried
+            // from LWJGL, and then checked for null.
             unsafe { (java_al.$f)( $($a),* ) }
         }
     };
@@ -83,6 +84,10 @@ impl AlInterface for JavaAlLink {
 
     unsafe fn get_source_i(source: al::ALuint, param: al::ALenum, value: *mut al::ALint) {
         j_al![ get_source_i(source, param, value) ]
+    }
+
+    unsafe fn get_source_f(source: al::ALuint, param: al::ALenum, value: *mut al::ALfloat) {
+        j_al![ get_source_f(source, param, value) ]
     }
 
     unsafe fn source_unqueue_buffers(source: al::ALuint, nb: al::ALsizei, buffers: *mut al::ALuint) {

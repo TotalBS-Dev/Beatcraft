@@ -6,7 +6,7 @@ use jni::{jni_str, Env, jni_sig, JValue};
 use jni::objects::JObject;
 use crate::classes::{Beatcraft, BeatcraftNativeError};
 use crate::audio_system::{bind_al, JavaAlLink};
-use crate::{JavaAudioSystem, DATA};
+use crate::{JavaAudioSystem, DATA, with_data, create_primitive_array};
 use crate::type_map::DataKey;
 
 /// Use this because the Arc<> part is important!!
@@ -51,6 +51,7 @@ fn bind(env: &mut Env) -> jni::errors::Result<bool> {
         filter_i => "alFilteri",
         filter_f => "alFilterf",
         get_source_i => "alGetSourcei",
+        get_source_f => "alGetSourcef",
         source_unqueue_buffers => "alSourceUnqueueBuffers",
         buffer_data => "alBufferData",
         source_queue_buffers => "alSourceQueueBuffers",
@@ -88,6 +89,16 @@ java_class! {
             });
 
             #instance.handle = id;
+        }
+
+        static native fn getAllAudioIds() -> long[] {
+            let ids: Vec<i64> = DATA.with_borrow(|data| {
+                data.get_ids_for_type::<JavaAudio>()
+                .map(|k| u64::from(k) as i64)
+                .collect()
+            });
+
+            create_primitive_array(env, ids)?
         }
 
         native fn update() {
@@ -166,14 +177,9 @@ java_class! {
         /// If the audio is not ready os some other error has occurred,
         /// then a `BeatcraftNativeError` is returned
         native fn play() -> BeatcraftNativeError {
-
-            let id: DataKey = { #this.handle }.into();
-
-            let err = DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.play()
-                } else { Ok(()) }
-            });
+            let err = with_data(env, &this, |audio: &JavaAudio| {
+                audio.play()
+            })?.unwrap_or_else(|| Ok(()));
 
             if let Err(e) = err {
                 let e = BeatcraftNativeError::new(env, "PlaybackError", &e.to_string())?;
@@ -185,43 +191,27 @@ java_class! {
 
         /// Tells the audio to start playing as soon as it's ready.
         native fn queuePlay() {
-            let id: DataKey = { #this.handle }.into();
-
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.queue_play();
-                }
-            });
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.queue_play()
+            })?;
         }
 
         native fn pause() {
-            let id: DataKey = { #this.handle }.into();
-
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.pause();
-                }
-            });
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.pause();
+            })?;
         }
 
         native fn stop() {
-            let id: DataKey = { #this.handle }.into();
-
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.stop();
-                }
-            });
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.stop();
+            })?;
         }
 
         native fn seek(second: float) -> BeatcraftNativeError {
-            let id: DataKey = { #this.handle }.into();
-
-            let err = DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.seek(second)
-                } else { Ok(()) }
-            });
+            let err = with_data(env, &this, |audio: &JavaAudio| {
+                audio.seek(second)
+            })?.unwrap_or_else(|| Ok(()));
 
             if let Err(e) = err {
                 let err = BeatcraftNativeError::new(env, "PlaybackError", &e.to_string())?;
@@ -231,112 +221,86 @@ java_class! {
         }
 
         native fn isPlaying() -> boolean {
-            let id: DataKey = { #this.handle }.into();
-
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.is_playing()
-                } else { false }
-            })
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.is_playing()
+            })?.unwrap_or_default()
         }
 
         native fn isPaused() -> boolean {
-            let id: DataKey = { #this.handle }.into();
-
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.is_paused()
-                } else { false }
-            })
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.is_paused()
+            })?.unwrap_or_default()
         }
 
         native fn isStopped() -> boolean {
-            let id: DataKey = { #this.handle }.into();
-
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.is_stopped()
-                } else { false }
-            })
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.is_stopped()
+            })?.unwrap_or_default()
         }
 
         /// Returns NAN if the audio is not valid.
         native fn positionSeconds() -> float {
-            let id: DataKey = { #this.handle }.into();
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.position_seconds()
+            })?.unwrap_or(f32::NAN)
+        }
 
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.position_seconds()
-                } else { f32::NAN }
-            })
+        native fn speed() -> float {
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.speed()
+            })?.unwrap_or(f32::NAN)
+        }
+
+        native fn volume() -> float {
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.volume()
+            })?.unwrap_or(f32::NAN)
         }
 
         /// In rare cases the audio length may be unavailable, thus returning null.
         native fn lengthSeconds() -> Float {
-            let id: DataKey = { #this.handle }.into();
-
-            DATA.with_borrow(|data| -> Result<_, jni::errors::Error> {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    match audio.length_seconds() {
-                        Some(f) => {
-                            Ok(#new Float(f) #["(F)V"])
-                        }
-                        None => Ok(JObject::null())
+            with_data(env, &this, |env: &mut Env<'c>, audio: &JavaAudio| -> jni::errors::Result<_> {
+                match audio.length_seconds() {
+                    Some(f) => {
+                        Ok(#new Float(f) #["(F)V"])
                     }
-                } else {
-                    Ok(JObject::null())
+                    None => Ok(JObject::null())
                 }
-            })?
+            })?.unwrap_or_else(|| Ok(JObject::null()))?
         }
 
         native fn setVolume(volume: float) {
-            let id: DataKey = { #this.handle }.into();
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.set_volume(volume);
-                }
-            });
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.set_volume(volume);
+            })?;
         }
 
         /// Sets the speed/pitch
         native fn setSpeed(speed: float) {
-            let id: DataKey = { #this.handle }.into();
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.set_speed(speed);
-                }
-            });
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.set_speed(speed);
+            })?;
         }
 
         /// Resets playback speed to 1.0
         native fn resetSpeed() {
-            let id: DataKey = { #this.handle }.into();
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.reset_speed();
-                }
-            });
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.reset_speed();
+            })?;
         }
 
         /// Enables obstacle muffling effect.
         native fn enableFx() {
-            let id: DataKey = { #this.handle }.into();
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.enable_fx();
-                }
-            });
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.enable_fx();
+            })?;
         }
 
         /// Disables obstacle muffling effect.
         native fn disableFx() {
-            let id: DataKey = { #this.handle }.into();
-            DATA.with_borrow(|data| {
-                if let Some(audio) = data.get::<JavaAudio>(id) {
-                    audio.disable_fx();
-                }
-            });
-
+            with_data(env, &this, |audio: &JavaAudio| {
+                audio.disable_fx();
+            })?;
         }
 
         /// Destroys the audio object.
@@ -347,6 +311,12 @@ java_class! {
             DATA.with_borrow_mut(|data| {
                 data.remove::<JavaAudio>(id);
             });
+        }
+
+        native fn isValid() -> boolean {
+            with_data(env, &this, |_audio: &JavaAudio| {
+                true
+            })?.unwrap_or_default()
         }
 
     }

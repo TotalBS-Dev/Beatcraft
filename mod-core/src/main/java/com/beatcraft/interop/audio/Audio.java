@@ -12,8 +12,19 @@ public final class Audio {
     @SuppressWarnings({"unused", "FieldMayBeFinal"})
     private long handle;
 
+    public long getHandle() {
+        return handle;
+    }
+
+    /// This creates an Audio from a raw ID and does
+    /// not guarantee that the Audio object is valid.
+    public static Audio fromRaw(long handle) {
+        var a = new Audio();
+        a.handle = handle;
+        return a;
+    }
+
     private Audio() {
-        throw new RuntimeException("Call Audio::loadFromFile");
     }
 
     /// Loads audio from a `.ogg` audio file.
@@ -34,6 +45,11 @@ public final class Audio {
     public native boolean isStopped();
     /// Returns NAN if the audio is not valid.
     public native float positionSeconds();
+    /// Returns NAN if the audio is not valid.
+    public native float speed();
+    /// Returns NAN if the audio is not valid.
+    public native float volume();
+
     /// In rare cases the audio length may be unavailable, thus returning null.
     public native @Nullable Float lengthSeconds();
 
@@ -47,9 +63,11 @@ public final class Audio {
     /// Disables obstacle muffling effect.
     public native void disableFx();
 
-    /// Destroys the audio object.
+    /// Destroys the underlying audio object.
     /// continuing to use the audio after this
-    /// will do nothing or return errors.
+    /// will do nothing or return errors, nulls, or Nans.
     public native void destroy();
 
+    /// Checks if the Audio's handle exists on the rust side.
+    public native boolean isValid();
 }

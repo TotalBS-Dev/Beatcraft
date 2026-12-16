@@ -7,7 +7,10 @@ use jni::{jni_str, Env};
 use jni::objects::JClass;
 use jni::refs::Global;
 use jni::strings::JNIStr;
+use crate::classes::audio::{Audio, AudioSystem};
+use crate::classes::info::Info;
 
+pub use java_result::Result as BeatcraftResult;
 
 pub mod info;
 pub mod beatmap;
@@ -42,7 +45,6 @@ pub(crate) fn init_types(env: &mut Env<'_>) -> jni::errors::Result<()> {
             env.new_global_ref(class)
         })
         .collect::<jni::errors::Result<Vec<_>>>()?;
-    // A second call keeps the first set.
     let _ = CLASSES.set(classes);
     Ok(())
 }
@@ -66,6 +68,9 @@ java_class! {
         static native fn init() {
             init_types(env)?;
             BeatcraftCore::_validate_interface(env)?;
+            AudioSystem::_validate_interface(env)?;
+            Audio::_validate_interface(env)?;
+            Info::_validate_interface(env)?;
 
             Beatcraft::logInfo(env, "Native library loaded.")?;
         }
@@ -122,6 +127,5 @@ pub mod java_result {
     }
 
 }
-pub use java_result::Result as BeatcraftResult;
 
 
