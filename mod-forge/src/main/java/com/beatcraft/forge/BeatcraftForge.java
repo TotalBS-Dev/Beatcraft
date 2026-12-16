@@ -13,10 +13,10 @@ import net.minecraftforge.registries.RegisterEvent;
 public final class BeatcraftForge {
     public BeatcraftForge(FMLJavaModLoadingContext ctx) {
         //? if >= 26.1 {
-        /*Beatcraft.init(ModList::isLoaded);
-        *///?} else {
-        Beatcraft.init(id -> ModList.get().isLoaded(id));
-        //?}
+        Beatcraft.init(ModList::isLoaded);
+        //?} else {
+        /*Beatcraft.init(id -> ModList.get().isLoaded(id));
+        *///?}
 
         //? if >=1.21.6 {
         RegisterEvent.getBus(ctx.getModBusGroup()).addListener(

@@ -2,14 +2,14 @@ package com.beatcraft.item;
 
 import com.beatcraft.Beatcraft;
 //? if >= 1.21.11 {
-/*import net.minecraft.resources.Identifier;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
-*///?} elif >= 1.21.3 {
-import net.minecraft.resources.ResourceLocation;
+//?} elif >= 1.21.3 {
+/*import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
-//?} else {
+*///?} else {
 /*import net.minecraft.resources.ResourceLocation;
 *///?}
 import net.minecraft.world.item.Item;
@@ -21,10 +21,10 @@ public class BeatcraftItems {
 
     public static void register(
         //? if >= 1.21.11 {
-        /*BiConsumer<Identifier, Item> registrar
-        *///?} else {
-        BiConsumer<ResourceLocation, Item> registrar
-        //?}
+        BiConsumer<Identifier, Item> registrar
+        //?} else {
+        /*BiConsumer<ResourceLocation, Item> registrar
+        *///?}
     ) {
         SABER_ITEM = new SaberItem(
             new Item.Properties()

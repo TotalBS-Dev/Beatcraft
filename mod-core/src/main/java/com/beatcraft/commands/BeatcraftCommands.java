@@ -14,8 +14,8 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
-/*import net.minecraft.commands.Commands;
-*///?}
+import net.minecraft.commands.Commands;
+//?}
 
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -26,10 +26,10 @@ public class BeatcraftCommands {
     public static void registerServer(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(LiteralArgumentBuilder.<CommandSourceStack>literal("beatcraft")
             //? if >=1.21.11 {
-            /*.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-            *///?} else {
-            .requires(source -> source.hasPermission(2))
-            //?}
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            //?} else {
+            /*.requires(source -> source.hasPermission(2))
+            *///?}
             .then(LiteralArgumentBuilder.<CommandSourceStack>literal("reload")
                 .executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal("Reloaded"), true);
