@@ -1,8 +1,17 @@
 package com.beatcraft.render;
 
+import com.beatcraft.interop.mesh.MeshData;
+
 import java.util.List;
 
-public interface RendererBackend extends AutoCloseable {
+public interface RendererBackend<M extends RendererBackend.GpuMesh> extends AutoCloseable {
+
+    interface GpuMesh {
+
+    }
+
+    M uploadMesh(MeshData mesh);
+
 
     void setup();
 

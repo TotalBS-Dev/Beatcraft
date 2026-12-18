@@ -16,6 +16,8 @@ public class MeshData {
     @SuppressWarnings({"unused", "FieldMayBeFinal"})
     private long handle;
 
+    /// Loads a LightMesh JSON into a MeshData, which holds vertices, normals,
+    /// and UVs
     public static native Result<MeshData> loadMesh(String json);
 
     private native ByteBuffer view(MeshComponent component);

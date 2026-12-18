@@ -21,16 +21,17 @@ java-jni-extras = "0.2.9"
 serde_json = "1"
 
 # Beat saber systems.
-#beatmap-core = { path = "../../BsDataUtils/beatmap_core" }
+#beatmap-core = { path = "../../../../Rs-Projects/BsDataUtils/beatmap_core" }
 beatmap-core = { git = "https://github.com/TotalBS-Dev/BsDataUtils" }
 
-#bs-mapping-data = { path = "../../BsDataUtils/bs_mapping_data" }
+#bs-mapping-data = { path = "../../../../Rs-Projects/BsDataUtils/bs_mapping_data" }
 bs-mapping-data = { git = "https://github.com/TotalBS-Dev/BsDataUtils" }
 
-#beatcraft-audiolib = { path = "../../BeatcraftMesher/beatcraft_audiolib", default-features = false }
-beatcraft-audiolib = { git = "https://github.com/TotalBS-Dev/BeatcraftEditor", default-features = false }
+#beatcraft-audiolib = { path = "../../../../Rs-Projects/BeatcraftCore/beatcraft_audiolib", default-features = false }
+beatcraft-audiolib = { git = "https://github.com/TotalBS-Dev/BeatcraftCore", default-features = false }
 
-#beatcraft-renderlib = { path = "../../BeatcraftMesher/beatcraft_renderlib" }
-beatcraft-renderlib = { git = "https://github.com/TotalBS-Dev/BeatcraftEditor" }
+#beatcraft-renderlib = { path = "../../../../Rs-Projects/BeatcraftCore/beatcraft_renderlib" }
+beatcraft-renderlib = { git = "https://github.com/TotalBS-Dev/BeatcraftCore" }
 log = "0.4.35"
+ahash = "0.8"
 
